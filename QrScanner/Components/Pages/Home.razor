@@ -1,0 +1,40 @@
+﻿@page "/"
+@inject IJSRuntime JS
+@using ReactorBlazorQRCodeScanner
+
+<PageTitle>Home</PageTitle>
+
+<h1>Hello, world!</h1>
+
+Welcome to your new app.
+
+<QRCodeScanner />
+
+@code {
+
+    private QRCodeScannerJsInterop? _qrCodeScannerJsInterop;
+    private Action<string>? _onQrCodeScanAction; 
+
+    protected override async Task OnInitializedAsync()
+    {
+        _onQrCodeScanAction = (code) => OnQrCodeScan(code);  
+
+        _qrCodeScannerJsInterop = new QRCodeScannerJsInterop(JS);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            if (_qrCodeScannerJsInterop != null)
+            {
+                await _qrCodeScannerJsInterop.Init(_onQrCodeScanAction);
+            }
+        }
+    }
+
+    private static void OnQrCodeScan(string code)
+    {
+        Console.WriteLine($"OnQrCodeScan {code}");
+    }
+}
